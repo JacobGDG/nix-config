@@ -10,9 +10,15 @@
   };
 
   config = {
-    flake-file.inputs = {
-      nixpkgs.url = "github:nixos/nixpkgs/nixos-${config.nixpkgsStableVersion}";
-      nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    flake-file = {
+      inputs = {
+        nixpkgs.url = "github:nixos/nixpkgs/nixos-${config.nixpkgsStableVersion}";
+        nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+      };
+      tack.allFollow = {
+        nixpkgs = "nixpkgs";
+        nixpkgs-stable = "nixpkgs";
+      };
     };
 
     flake.modules.nixos.core.nixpkgs.overlays = config.nixpkgs.overlays;
