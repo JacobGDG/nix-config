@@ -26,11 +26,11 @@ diff host=`hostname`:
 
 [linux]
 os-build host=`hostname`:
-  sudo nixos-rebuild build --flake .#"{{host}}" --show-trace
+  nixos-rebuild build --flake .#"{{host}}" --show-trace
 
 [linux]
 os host=`hostname`:
-  sudo nixos-rebuild switch --flake .#"{{host}}" --show-trace
+  nixos-rebuild switch --sudo --flake .#"{{host}}" --show-trace
 
 hm-build user=`whoami` host=`hostname`:
   home-manager build --flake .#"{{user}}@{{host}}" --show-trace
