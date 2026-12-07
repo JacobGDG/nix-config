@@ -6,6 +6,7 @@ recomposable = true
 
 [all_follow]
 flake-parts = "flake-parts"
+flake-utils = "flake-utils"
 home-manager = "home-manager"
 nixpkgs = "nixpkgs"
 nixpkgs-stable = "nixpkgs"
