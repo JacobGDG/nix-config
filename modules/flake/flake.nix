@@ -20,6 +20,7 @@
       package = pkgs: inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.default;
       allFollow = {
         flake-parts = "flake-parts";
+        flake-utils = "flake-utils";
       };
     };
   };
