@@ -30,7 +30,7 @@ os-build host=`hostname`:
 
 [linux]
 os host=`hostname`:
-  nixos-rebuild switch --sudo --flake .#"{{host}}" --show-trace
+  nixos-rebuild switch --sudo --ask-sudo-password --flake .#"{{host}}" --show-trace
 
 hm-build user=`whoami` host=`hostname`:
   home-manager build --flake .#"{{user}}@{{host}}" --show-trace
