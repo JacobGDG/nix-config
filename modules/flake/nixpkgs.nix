@@ -26,7 +26,7 @@
     nixpkgs.overlays = [
       (final: prev: {
         unstable = import inputs.nixpkgs-unstable {
-          inherit (final) system;
+          inherit (final.stdenv.hostPlatform) system;
           config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) config.nixpkgs.allowedUnfreePackages;
         };
       })
