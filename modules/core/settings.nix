@@ -63,6 +63,11 @@
         # If set to true, Nix will fall back to building from source if a binary substitute
         # fails. This is equivalent to the –fallback flag. The default is false.
         fallback = true;
+
+        extra-substituters = ["https://cache.manic.systems"];
+        extra-trusted-public-keys = [
+          "cache.manic.systems-1:s6OZanN8Us8vRi0jVivP3qlMn0cYHBjBALKrNe5nH8s="
+        ];
       };
     };
   };
