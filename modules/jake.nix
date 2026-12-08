@@ -8,7 +8,7 @@
     };
   };
 
-  nixpkgs.allowedUnfreePackages = ["obsidian" "discord" "pureref"];
+  nixpkgs.allowedUnfreePackages = ["obsidian" "discord" "discord-unwrapped" "pureref"];
 
   flake.modules.homeManager.jake = {
     pkgs,

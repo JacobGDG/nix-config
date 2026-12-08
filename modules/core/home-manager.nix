@@ -1,6 +1,6 @@
-{config, ...}: {
+{...}: {
   flake-file = {
-    inputs.home-manager.url = "github:nix-community/home-manager/release-${config.nixpkgsStableVersion}";
+    inputs.home-manager.url = "github:nix-community/home-manager/release-26.11";
     tack.allFollow.home-manager = "home-manager";
   };
 

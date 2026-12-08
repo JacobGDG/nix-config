@@ -4,7 +4,7 @@
   ...
 }: {
   perSystem = {pkgs, ...}:
-    lib.mkIf pkgs.stdenv.isLinux {
+    lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       packages = lib.mapAttrs' (hostname: nixos:
         lib.nameValuePair "vm-${hostname}" (pkgs.writeShellApplication {
           name = "vm-${hostname}";

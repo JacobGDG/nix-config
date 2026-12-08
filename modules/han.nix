@@ -1,5 +1,5 @@
 {
-  nixpkgs.allowedUnfreePackages = ["discord" "google-chrome"];
+  nixpkgs.allowedUnfreePackages = ["discord" "discord-unwrapped" "google-chrome"];
 
   flake.modules.homeManager.han = {
     pkgs,

@@ -2,12 +2,18 @@
   flake.modules.homeManager.devops = {
     config,
     pkgs,
+    lib,
     ...
-  }: {
+  }: let
+    checkovStub = pkgs.writeShellScriptBin "checkov" ''
+      echo "checkov stub: real checkov dropped until python ecdsa is no longer marked insecure" >&2
+    '';
+    checkovEvaluates = (builtins.tryEval pkgs.checkov.drvPath).success;
+  in {
     home.packages = with pkgs; [
       aws-sso-util
       awscli2
-      checkov
+      (lib.warnIf checkovEvaluates "checkov evaluates again: replace checkovStub with pkgs.checkov in modules/development/devops.nix" checkovStub)
       cmctl
       kind
       kubectl
