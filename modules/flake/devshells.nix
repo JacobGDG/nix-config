@@ -13,6 +13,7 @@
         alejandra
         nvd
         prettier
+        fastfetch
       ];
     };
   };
