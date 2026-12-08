@@ -99,7 +99,10 @@
         theme = "dark";
 
         # https://github.com/NixOS/nixpkgs/issues/579204
-        env.CLAUDE_CODE_CERT_STORE = "bundled,system";
+        env = {
+          CLAUDE_CODE_CERT_STORE = "bundled,system";
+          CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1";
+        };
 
         promptSuggestionEnabled = false;
 
