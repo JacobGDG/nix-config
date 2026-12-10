@@ -16,6 +16,7 @@
       jira
       localLlm
       neovim
+      obsidian
       scripts
       sesh
       starship

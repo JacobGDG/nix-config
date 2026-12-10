@@ -117,6 +117,8 @@ hl.window_rule({ match = { class = "^(dev\\.benz\\.walker)$" }, float = true, st
 
 hl.window_rule({ match = { title = "^(Volume Control|Friends List|Steam Settings|Extension.*Mozilla Firefox)$" }, float = true })
 
+hl.window_rule({ match = { class = "^(md\\.obsidian\\.Obsidian)$", title = "^(Settings - .*)$" }, float = true, size = "1200 800" })
+
 hl.window_rule({ match = { class = "^(org.kde.dolphin)$" }, float = true, size = "1200 800", workspace = "special" })
 
 hl.window_rule({ match = { class = "^steam_app\\d+$" }, fullscreen = true })
@@ -126,7 +128,7 @@ hl.window_rule({ match = { title = "^(QuickAccessKitty)$" }, float = true, size 
 hl.window_rule({ match = { class = "^(kitty)$" }, workspace = "1" })
 hl.window_rule({ match = { class = "^(firefox)$" }, workspace = "2" })
 
-hl.window_rule({ match = { class = "^(chrome-.+__-Default|Spotify|discord|1password|(org\\.qbittorrent\\.)?qBittorrent)$" }, workspace = "3" })
+hl.window_rule({ match = { class = "^(chrome-.+__-Default|Spotify|discord|md\\.obsidian\\.Obsidian|1password|(org\\.qbittorrent\\.)?qBittorrent)$" }, workspace = "3" })
 hl.window_rule({ match = { title = "^(Remap)$" }, workspace = "3" })
 
 hl.window_rule({ match = { class = "^(steam|org.prismlauncher.PrismLauncher|info.mumble.Mumble)$" }, workspace = "9" })

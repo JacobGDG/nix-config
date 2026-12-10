@@ -8,7 +8,7 @@
     };
   };
 
-  nixpkgs.allowedUnfreePackages = ["obsidian" "discord" "discord-unwrapped" "pureref"];
+  nixpkgs.allowedUnfreePackages = ["discord" "discord-unwrapped" "pureref"];
 
   flake.modules.homeManager.jake = {
     pkgs,
@@ -27,6 +27,7 @@
       libreoffice
       mpv
       neovim
+      obsidian
       qbittorrent
       scripts
       sesh
@@ -53,7 +54,6 @@
         jq
         just
         mumble
-        obsidian
         pre-commit
         prismlauncher
         ripsecrets
