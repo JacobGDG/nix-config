@@ -7,6 +7,7 @@
     "home-manager": "github:nix-community/home-manager/release-26.11",
     "impermanance": "github:nix-community/impermanence",
     "import-tree": "github:denful/import-tree",
+    "llm-agents": "github:numtide/llm-agents.nix",
     "neovim": "github:JacobGDG/nvim.nix",
     "nixpkgs": "github:nixos/nixpkgs/nixos-26.11",
     "nixpkgs-unstable": "github:nixos/nixpkgs/nixos-unstable",
@@ -82,6 +83,15 @@
     "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
     "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
     "lastModified": 1788467110
+  },
+  "llm-agents": {
+    "type": "github",
+    "owner": "numtide",
+    "repo": "llm-agents.nix",
+    "rev": "e641f80b4ed274d2eafaadef87d9fa8590edd6a0",
+    "narHash": "sha256-wXvZDH4OY4dFYOuGhD0nlzorXDypJL15cLWxl8DyA7U=",
+    "lastModified": 1796892309,
+    "public": true
   },
   "neovim": {
     "type": "github",
