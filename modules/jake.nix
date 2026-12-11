@@ -28,6 +28,7 @@
       mpv
       neovim
       obsidian
+      opencode
       qbittorrent
       scripts
       sesh
