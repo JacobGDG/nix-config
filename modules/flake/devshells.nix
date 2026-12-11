@@ -11,7 +11,9 @@
 
         nil
         alejandra
-        nvd
+        dix
+        jq
+        nix-diff
         prettier
         fastfetch
       ];
