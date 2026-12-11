@@ -29,7 +29,7 @@
         color0 = "#${config.colorScheme.palette.base01}";
         color1 = "#${config.colorScheme.palette.base08}";
         color2 = "#${config.colorScheme.palette.base0B}";
-        color3 = "#${config.colorScheme.palette.base09}";
+        color3 = "#${config.colorScheme.palette.base0A}";
         color4 = "#${config.colorScheme.palette.base0D}";
         color5 = "#${config.colorScheme.palette.base0E}";
         color6 = "#${config.colorScheme.palette.base0C}";

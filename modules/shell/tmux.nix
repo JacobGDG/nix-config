@@ -42,7 +42,10 @@
       shell = "${pkgs.zsh}/bin/zsh";
 
       plugins = with pkgs; [
-        tmuxPlugins.gruvbox
+        {
+          plugin = tmuxPlugins.gruvbox;
+          extraConfig = "set -g @tmux-gruvbox 'dark'";
+        }
       ];
 
       extraConfig = ''
