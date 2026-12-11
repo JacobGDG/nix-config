@@ -126,7 +126,7 @@
         text = ''
           #!/usr/bin/env bash
           set -eo pipefail
-          [ -n "''${SKIP_GLOBAL_HOOKS:-}" ] || ${no_commit}/bin/no-commit
+          ${no_commit}/bin/no-commit
 
           LOCAL_HOOK="$(git rev-parse --path-format=absolute --git-common-dir)/hooks/pre-commit"
           if [ -x "$LOCAL_HOOK" ]; then
@@ -139,7 +139,7 @@
         text = ''
           #!/usr/bin/env bash
           set -eo pipefail
-          [ -n "''${SKIP_GLOBAL_HOOKS:-}" ] || ${conventional_commit}/bin/conventional-commit "$1"
+          ${conventional_commit}/bin/conventional-commit "$1"
 
           LOCAL_HOOK="$(git rev-parse --path-format=absolute --git-common-dir)/hooks/commit-msg"
           if [ -x "$LOCAL_HOOK" ]; then
