@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# tmux-agents — pick a Claude Code pane from any tmux session and jump to it.
+# tmux-agents — pick an agent pane (Claude Code, OpenCode) from any tmux
+# session and jump to it.
 #
-# Lists every Claude pane, most urgent first, with a live preview of its
+# Lists every agent pane, most urgent first, with a live preview of its
 # screen. Bound to prefix-a, and its counts shown in the status bar (see
 # modules/shell/tmux.nix).
 #
@@ -11,7 +12,7 @@
 #   ⚙️ working     a turn is running
 #   💤 idle        at the prompt, already seen
 #   📜 transcript  left in the ctrl+o viewer, where idle and waiting look alike
-#   ❓ unknown     nothing matched — Claude's UI has probably changed; the
+#   ❓ unknown     nothing matched — the agent's UI has probably changed; the
 #                  preview shows the line tmux-status couldn't place
 #
 # Usage:
@@ -28,15 +29,15 @@ set -uo pipefail
 
 # Shared jq definitions: a tmux-status object -> its state, and a state ->
 # [urgency rank, icon]. Lower ranks are more urgent and sort first.
-# $claude is a jq variable, not a shell one.
+# $data is a jq variable, not a shell one.
 # shellcheck disable=SC2016
 JQ_STATE_DEFS='
   def state:
-    .data as $claude
-    | if $claude.awaiting_choice then "waiting"
-      elif $claude.transcript_viewer_open then (if .attention then "done" else "transcript" end)
-      elif $claude.turn_running then "working"
-      elif $claude.input_box_visible then (if .attention then "done" else "idle" end)
+    .data as $data
+    | if $data.awaiting_choice then "waiting"
+      elif $data.transcript_viewer_open then (if .attention then "done" else "transcript" end)
+      elif $data.turn_running then "working"
+      elif $data.input_box_visible then (if .attention then "done" else "idle" end)
       else "unknown" end;
 
   def badge:
@@ -66,11 +67,11 @@ describe_all_panes() {
   rm -rf "$dir"
 }
 
-# Claude panes as tab-separated rows:
+# Agent panes as tab-separated rows:
 #   urgency rank, pane id, state, location, directory, session name
-claude_rows() {
+agent_rows() {
   jq -r "$JQ_STATE_DEFS"'
-    select(.type == "claude")
+    select(.type != null)
     | state as $state
     | ($state | badge) as [$rank, $icon]
     | [$rank, .pane, "\($icon) \($state)", .location, (.path | split("/") | last), .data.session_name]
@@ -102,14 +103,14 @@ align_columns() {
 }
 
 list_rows() {
-  describe_all_panes | claude_rows | most_urgent_first | align_columns
+  describe_all_panes | agent_rows | most_urgent_first | align_columns
 }
 
 # Counts per state, most urgent first, skipping states with no panes; empty
-# when there are no Claude panes.
+# when there are no agent panes.
 summary() {
   describe_all_panes | jq -rs "$JQ_STATE_DEFS"'
-    [.[] | select(.type == "claude") | state] as $states
+    [.[] | select(.type != null) | state] as $states
     | ["waiting", "done", "working", "idle"]
     | map(. as $state
           | ($states | map(select(. == $state)) | length) as $count
@@ -166,7 +167,7 @@ run_picker() {
   local rows pane
   rows=$(list_rows)
   if [ -z "$rows" ]; then
-    tmux_on_client display-message "tmux-agents: no Claude panes"
+    tmux_on_client display-message "tmux-agents: no agent panes"
     return
   fi
 

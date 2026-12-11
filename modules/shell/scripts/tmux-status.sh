@@ -8,7 +8,7 @@
 #   pane, location, command, path, title
 #   attention   @attention pane option: set by tmux-notify when it alerts about
 #               a pane you weren't looking at, cleared on focus (tmux.nix)
-#   type        "claude", or null for programs we don't read
+#   type        "claude" or "opencode", or null for programs we don't read
 #   data        that reader's facts, {} when type is null
 #
 # To read another program, write a read_<type>_facts function that prints a
@@ -89,6 +89,7 @@ unwrapped_name() {
 program_type() {
   case "$(unwrapped_name "$1")" in
     claude) echo claude ;;
+    opencode) echo opencode ;;
   esac
 }
 
@@ -175,6 +176,53 @@ read_claude_facts() {
       session_name: ($title | .[1:] | ltrimstr(" ")),
       title_glyph: ($title | .[0:1]),
       $turn_running, $awaiting_choice, $input_box_visible, $transcript_viewer_open,
+      $last_line
+    }'
+}
+
+# ── OpenCode ─────────────────────────────────────────────────────────────────
+#
+# Also read from the screen: a permission prompt or question form replaces the
+# composer, so the composer border alone tells us the prompt is visible. The
+# pane title is `OC | <session title>` once a session exists, `OpenCode` on the
+# start screen. Verified against OpenCode 2.4.1.
+
+# Footer while a turn runs: `[⋯] esc interrupt ... ctrl+p commands`.
+OPENCODE_TURN_FOOTER='esc interrupt'
+# A permission prompt or question form waiting for a choice. Both replace the
+# composer and title themselves:
+#   `┃  △ Permission required`
+#   `┃  Questions`
+OPENCODE_CHOICE_DIALOG='^[[:space:]]*┃[[:space:]]*(△ Permission required|Questions)[[:space:]]*$'
+# Bottom border of the composer, visible whenever the prompt is on screen.
+OPENCODE_COMPOSER='^[[:space:]]*╹[▀]+'
+
+opencode_turn_running() {
+  matches "$(last_line_of "$1")" "$OPENCODE_TURN_FOOTER"
+}
+
+opencode_awaiting_choice() {
+  matches "$1" "$OPENCODE_CHOICE_DIALOG"
+}
+
+opencode_input_box_visible() {
+  matches "$1" "$OPENCODE_COMPOSER"
+}
+
+read_opencode_facts() {
+  local tail
+  tail=$(bottom_lines 12)
+
+  jq -nc \
+    --arg title "$pane_title" \
+    --arg last_line "$(last_line_of "$tail")" \
+    --argjson turn_running "$(json_bool opencode_turn_running "$tail")" \
+    --argjson awaiting_choice "$(json_bool opencode_awaiting_choice "$tail")" \
+    --argjson input_box_visible "$(json_bool opencode_input_box_visible "$tail")" \
+    '{
+      session_name: ($title | if startswith("OC | ") then .[5:] else . end),
+      $turn_running, $awaiting_choice, $input_box_visible,
+      transcript_viewer_open: false,
       $last_line
     }'
 }
