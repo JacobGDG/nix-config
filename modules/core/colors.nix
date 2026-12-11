@@ -8,25 +8,33 @@
       palette = lib.mkOption {
         type = lib.types.attrsOf lib.types.str;
         default = {
-          # gruvbox-dark-medium
+          # tinted-theming base24 gruvbox-dark
           base00 = "282828";
           base01 = "3c3836";
           base02 = "504945";
           base03 = "665c54";
-          base04 = "bdae93";
-          base05 = "d5c4a1";
-          base06 = "ebdbb2";
-          base07 = "fbf1c7";
-          base08 = "fb4934";
-          base09 = "fe8019";
-          base0A = "fabd2f";
-          base0B = "b8bb26";
-          base0C = "8ec07c";
-          base0D = "83a598";
-          base0E = "d3869b";
-          base0F = "d65d0e";
+          base04 = "928374";
+          base05 = "ebdbb2";
+          base06 = "fbf1c7";
+          base07 = "f9f5d7";
+          base08 = "cc241d";
+          base09 = "d65d0e";
+          base0A = "d79921";
+          base0B = "98971a";
+          base0C = "689d6a";
+          base0D = "458588";
+          base0E = "b16286";
+          base0F = "9d0006";
+          base10 = "2a2520";
+          base11 = "1d1d1d";
+          base12 = "fb4934";
+          base13 = "fabd2f";
+          base14 = "b8bb26";
+          base15 = "8ec07c";
+          base16 = "83a598";
+          base17 = "d3869b";
         };
-        description = "Base16 colour palette. Defaults to gruvbox-dark-medium.";
+        description = "Base24 colour palette. Defaults to gruvbox-dark.";
       };
 
       paletteRgb = lib.mkOption {

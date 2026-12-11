@@ -36,12 +36,12 @@
         color7 = "#${config.colorScheme.palette.base06}";
 
         color8 = "#${config.colorScheme.palette.base02}";
-        color9 = "#${config.colorScheme.palette.base08}";
-        color10 = "#${config.colorScheme.palette.base0B}";
-        color11 = "#${config.colorScheme.palette.base0A}";
-        color12 = "#${config.colorScheme.palette.base0D}";
-        color13 = "#${config.colorScheme.palette.base0E}";
-        color14 = "#${config.colorScheme.palette.base0C}";
+        color9 = "#${config.colorScheme.palette.base12}";
+        color10 = "#${config.colorScheme.palette.base14}";
+        color11 = "#${config.colorScheme.palette.base13}";
+        color12 = "#${config.colorScheme.palette.base16}";
+        color13 = "#${config.colorScheme.palette.base17}";
+        color14 = "#${config.colorScheme.palette.base15}";
         color15 = "#${config.colorScheme.palette.base07}";
       };
     };

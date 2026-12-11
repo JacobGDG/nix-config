@@ -96,7 +96,7 @@
 
         # Mirrors the gruvbox theme's inactive window format (which loads before
         # this extraConfig) but adds a  driven by the @attention window option.
-        set-window-option -g window-status-format "#[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base01},noitalics]#[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base06}] #I #[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base06}] #W#{?@attention,  ,} #[bg=#${config.colorScheme.palette.base01}]#[fg=#${config.colorScheme.palette.base02},noitalics]"
+        set-window-option -g window-status-format "#[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base01},noitalics]#[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base05}] #I #[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base05}] #W#{?@attention,  ,} #[bg=#${config.colorScheme.palette.base01}]#[fg=#${config.colorScheme.palette.base02},noitalics]"
         set-option -g status-left "#[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base05}] #S #[fg=#${config.colorScheme.palette.base02},bg=#${config.colorScheme.palette.base01},nobold,noitalics,nounderscore]"
         # Leads with Claude agent counts per state (e.g. ⏳1 ✅2 💤3), empty
         # when there are none; refreshed every status-interval.
