@@ -64,7 +64,7 @@
           set-option -up @attention
         }
 
-        # Popup listing every Claude pane with its state; enter jumps to it.
+        # Popup listing every agent pane with its state; enter jumps to it.
         # run-shell (unlike display-popup) expands #{client_name}, so the
         # picker knows which terminal to open on and jump with.
         bind-key a run-shell -b "${pkgs.tmux-agents}/bin/tmux-agents --open-popup '#{client_name}'"

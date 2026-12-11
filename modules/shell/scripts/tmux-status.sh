@@ -52,15 +52,17 @@ load_pane() {
     '#{session_name}:#{window_index}.#{pane_index}'
     '#{pane_current_command}'
     '#{pane_current_path}'
-    '#{@attention}'
     '#{pane_title}'
   )
   format=$(IFS=$sep && echo "${fields[*]}")
 
   info=$(tmux display-message -p -t "$target" "$format" 2>&1) || die "$info"
-  IFS=$sep read -r pane_id pane_location pane_command pane_path pane_attention pane_title <<<"$info"
+  IFS=$sep read -r pane_id pane_location pane_command pane_path pane_title <<<"$info"
   # tmux exits 0 with empty fields for a pane that doesn't exist.
   [ -n "$pane_id" ] || die "no such pane: $target"
+  # Read the pane option explicitly: `#{@attention}` falls back to the window
+  # option, which would mark every pane in a shared window as needing attention.
+  pane_attention=$(tmux show-options -p -t "$pane_id" -v @attention 2>/dev/null || true)
 }
 
 capture_screen() {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Focus-aware attention notification for tmux, invoked by Claude lifecycle
-# hooks with the pane Claude is running in. We decide here whether to alert:
+# Focus-aware attention notification for tmux, invoked by agent lifecycle
+# hooks with the pane the agent is running in. We decide here whether to alert:
 # stay silent when a focused client is already viewing that pane (the
 # cross-session focus check lives in `pane-focused`). Otherwise flash a visual
 # bell on every focused client (`notify-focused`) and play a sound
