@@ -30,11 +30,26 @@
         exit 1
       '';
     };
+    touchpad-hard-reset-notify = pkgs.writeShellApplication {
+      name = "touchpad-hard-reset-notify";
+      runtimeInputs = with pkgs; [
+        libnotify
+      ];
+      text = ''
+        while [ "$(systemctl show -P ActiveState fix-touchpad.service)" = activating ]; do
+          sleep 2
+        done
+
+        if systemctl is-failed --quiet fix-touchpad.service; then
+          notify-send -a "Touchpad" -u critical "Touchpad failed to start" \
+            "Reloading the driver didn't help. Shut down, unplug the charger, hold the power button for 15-30 seconds, then boot."
+        fi
+      '';
+    };
   in {
     systemd.services.fix-touchpad = {
       description = "Reload touchpad driver if it failed to probe";
       wantedBy = ["multi-user.target"];
-      # Up to 5 attempts, then give up and leave the unit failed
       startLimitBurst = 5;
       startLimitIntervalSec = 60;
       serviceConfig = {
@@ -42,6 +57,18 @@
         ExecStart = "${fix-touchpad}/bin/fix-touchpad";
         Restart = "on-failure";
         RestartSec = 2;
+      };
+    };
+    # fix-touchpad gives up before anyone logs in, so check for its failure
+    # once the desktop session is up, where notify-send can reach the user
+    systemd.user.services.touchpad-hard-reset-notify = {
+      description = "Tell the user to power off fully if fix-touchpad gave up";
+      wantedBy = ["graphical-session.target"];
+      after = ["graphical-session.target"];
+      partOf = ["graphical-session.target"];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${touchpad-hard-reset-notify}/bin/touchpad-hard-reset-notify";
       };
     };
   };
