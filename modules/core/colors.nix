@@ -40,12 +40,37 @@
       paletteRgb = lib.mkOption {
         type = lib.types.attrsOf lib.types.str;
         readOnly = true;
-        default = lib.mapAttrs (_: hex:
-          lib.concatMapStringsSep "," (i: toString (lib.fromHexString (builtins.substring i 2 hex))) [0 2 4])
+        default = lib.mapAttrs (_: color:
+          lib.concatMapStringsSep "," toString (config.lib.colors.rgb color))
         config.colorScheme.palette;
         defaultText = lib.literalMD "`palette` as `\"r,g,b\"` strings";
         description = "The palette as comma-separated decimal RGB, e.g. for kdeglobals.";
       };
+    };
+
+    config.lib.colors = let
+      clamp = n:
+        if n < 0
+        then 0
+        else if n > 255
+        then 255
+        else n;
+      byte = n: let
+        value = lib.toHexString (clamp (builtins.floor (n + 0.5)));
+      in
+        lib.toLower (
+          if builtins.stringLength value == 1
+          then "0${value}"
+          else value
+        );
+    in rec {
+      rgb = color: map (i: lib.fromHexString (lib.substring i 2 color)) [0 2 4];
+
+      withHash = color: "#${color}";
+
+      mix = from: to: amount:
+        lib.concatMapStrings byte
+        (lib.zipListsWith (a: b: a + (b - a) * amount) (rgb from) (rgb to));
     };
   };
 }
