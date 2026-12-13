@@ -24,3 +24,8 @@ repos:
       entry: prettier --write --ignore-unknown
       language: system
       types: [markdown]
+    - id: identifiers
+      name: identifying values
+      entry: .pre-commit/check-identifiers.sh
+      language: script
+      verbose: true
