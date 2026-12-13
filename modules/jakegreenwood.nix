@@ -36,7 +36,6 @@
       jq
       just
       pre-commit
-      ripsecrets
       spotify
       tealdeer
       ttyper

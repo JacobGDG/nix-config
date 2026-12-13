@@ -57,7 +57,6 @@
         mumble
         pre-commit
         prismlauncher
-        ripsecrets
         rpi-imager
         tealdeer
         tomato-c

@@ -16,6 +16,7 @@
         nix-diff
         prettier
         fastfetch
+        ripsecrets
       ];
     };
   };
