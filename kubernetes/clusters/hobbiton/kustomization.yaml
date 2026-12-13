@@ -1,5 +1,6 @@
 resources:
   - ../../flux-system
+  - example.kustomization.yaml
   - flux-web.service.yaml
 
 patches:
