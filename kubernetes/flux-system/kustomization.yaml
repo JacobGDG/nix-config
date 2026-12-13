@@ -1,0 +1,7 @@
+namespace: flux-system
+
+resources:
+  - flux-operator.ocirepository.yaml
+  - flux-operator.helmrelease.yaml
+  - flux.fluxinstance.yaml
+  - flux-web-readonly.clusterrolebinding.yaml

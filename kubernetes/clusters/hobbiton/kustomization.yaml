@@ -1,0 +1,15 @@
+resources:
+  - ../../flux-system
+  - flux-web.service.yaml
+
+patches:
+  - target:
+      kind: FluxInstance
+      name: flux
+    patch: |
+      - op: replace
+        path: /spec/sync/ref
+        value: refs/heads/flux-experiment
+      - op: replace
+        path: /spec/sync/path
+        value: kubernetes/clusters/hobbiton

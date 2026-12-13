@@ -24,6 +24,7 @@
       direnv
       firefox
       git
+      k3s-client
       libreoffice
       mpv
       neovim
