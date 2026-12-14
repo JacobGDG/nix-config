@@ -35,6 +35,18 @@
       runtimeInputs = with pkgs; [jq];
       text = builtins.readFile ./scripts/claude-statusline.sh;
     };
+    # Claude Code's built-in worktrees (--worktree, subagent isolation) default
+    # to .claude/worktrees; these hooks route them through bark instead.
+    worktreeCreate = pkgs.writeShellApplication {
+      name = "claude-worktree-create";
+      runtimeInputs = [pkgs.jq config.programs.bark.package];
+      text = builtins.readFile ./scripts/claude-worktree-create.sh;
+    };
+    worktreeRemove = pkgs.writeShellApplication {
+      name = "claude-worktree-remove";
+      runtimeInputs = with pkgs; [jq git];
+      text = builtins.readFile ./scripts/claude-worktree-remove.sh;
+    };
   in {
     home.file."${config.xdg.cacheHome}/ref-repos/.keep".text = "";
     home.file."${config.xdg.cacheHome}/reading-recs/.keep".text = "";
@@ -77,6 +89,8 @@
 
         - Don't prefix commands with `cd <path> &&`; use `git -C <path>` and
           `gh -R <owner>/<repo>` instead.
+        - Create worktrees only with `bark add . <branch> --stay`, never with
+          `git worktree add` or under `.claude/worktrees`.
 
         # Code comments
 
@@ -136,6 +150,8 @@
             "Bash(git* merge *)"
             "Bash(git* rebase*)"
             "Bash(git* reset*)"
+            "Bash(git* worktree add*)"
+            "EnterWorktree"
             "Bash(sudo *)"
             "Bash(tofu apply *)"
             "Bash(terraform apply *)"
@@ -155,6 +171,26 @@
         preferredNotifChannel = "notifications_disabled";
 
         hooks = {
+          WorktreeCreate = [
+            {
+              hooks = [
+                {
+                  type = "command";
+                  command = "${worktreeCreate}/bin/claude-worktree-create";
+                }
+              ];
+            }
+          ];
+          WorktreeRemove = [
+            {
+              hooks = [
+                {
+                  type = "command";
+                  command = "${worktreeRemove}/bin/claude-worktree-remove";
+                }
+              ];
+            }
+          ];
           # Claude finished / is awaiting input.
           Stop = [{hooks = [notifyHook];}];
           # Claude is asking permission to run a tool (fires mid-turn, so Stop
