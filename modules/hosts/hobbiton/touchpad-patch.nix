@@ -50,7 +50,7 @@
     systemd.services.fix-touchpad = {
       description = "Reload touchpad driver if it failed to probe";
       wantedBy = ["multi-user.target"];
-      startLimitBurst = 5;
+      startLimitBurst = 2;
       startLimitIntervalSec = 60;
       serviceConfig = {
         Type = "oneshot";
