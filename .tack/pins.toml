@@ -36,6 +36,9 @@ url = "github:denful/import-tree"
 url = "github:numtide/llm-agents.nix"
 exclude_follow = ["nixpkgs"]
 
+[inputs.mac-app-util]
+url = "github:hraban/mac-app-util"
+
 [inputs.neovim]
 url = "github:JacobGDG/nvim.nix"
 

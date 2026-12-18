@@ -8,6 +8,7 @@
     "impermanance": "github:nix-community/impermanence",
     "import-tree": "github:denful/import-tree",
     "llm-agents": "github:numtide/llm-agents.nix",
+    "mac-app-util": "github:hraban/mac-app-util",
     "neovim": "github:JacobGDG/nvim.nix",
     "nixpkgs": "github:nixos/nixpkgs/nixos-26.11",
     "nixpkgs-unstable": "github:nixos/nixpkgs/nixos-unstable",
@@ -55,9 +56,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "flake-utils",
-    "rev": "b7a79d3fea1e214f6d668d521cecec0c01e26544",
-    "narHash": "sha256-Zf/xfQEAasnwnmEfHqW/4hjDE/s44yn2hD4RuVIZRjA=",
-    "lastModified": 1791914995
+    "rev": "cd489559845d81f673a12885576016c65cbe9363",
+    "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
+    "lastModified": 1794427683
   },
   "home-manager": {
     "type": "github",
@@ -91,6 +92,15 @@
     "rev": "e641f80b4ed274d2eafaadef87d9fa8590edd6a0",
     "narHash": "sha256-wXvZDH4OY4dFYOuGhD0nlzorXDypJL15cLWxl8DyA7U=",
     "lastModified": 1796892309,
+    "public": true
+  },
+  "mac-app-util": {
+    "type": "github",
+    "owner": "hraban",
+    "repo": "mac-app-util",
+    "rev": "2603ac444e3fbbec8e5baeb9c12b9730be2435ff",
+    "narHash": "sha256-L2BBkz/AOgHrMxZYDqb07r0lWemfgGLbFOKaFnQO4hk=",
+    "lastModified": 1796936958,
     "public": true
   },
   "neovim": {
