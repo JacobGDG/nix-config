@@ -4,7 +4,11 @@
     configurator = "nixos";
   };
 
-  flake.modules.nixos."nixosConfigurations/erebor" = {inputs, ...}: {
+  flake.modules.nixos."nixosConfigurations/erebor" = {
+    inputs,
+    pkgs,
+    ...
+  }: {
     imports = with inputs.self.modules.nixos; [
       firefox
       hyprland
@@ -12,9 +16,12 @@
       onePassword
       sddm
       steam
+      steamFrame
     ];
 
     networking.hostName = "erebor";
+
+    boot.kernelPackages = pkgs.linuxPackages_latest;
 
     system = {
       stateVersion = "25.05";
