@@ -1,0 +1,6 @@
+namespace: example
+
+resources:
+  - example.namespace.yaml
+  - nginx.deployment.yaml
+  - nginx.service.yaml

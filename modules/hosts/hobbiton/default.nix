@@ -46,6 +46,7 @@
 
     home = {
       stateVersion = "24.05";
+      sessionVariables.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
       packages = with pkgs; [
         btop
       ];

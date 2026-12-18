@@ -1,0 +1,20 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: flux-operator
+spec:
+  interval: 1h
+  releaseName: flux-operator
+  serviceAccountName: flux-operator
+  chartRef:
+    kind: OCIRepository
+    name: flux-operator
+  values:
+    web:
+      config:
+        authentication:
+          type: Anonymous
+          anonymous:
+            username: flux-web-anonymous
+            groups:
+              - flux-web-readonly
