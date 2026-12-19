@@ -19,7 +19,7 @@
     programs.bark = {
       enable = true;
       settings = {
-        tmux.startup_command = " tmuxifier load-window vimsplit && tmux move-window -t 1 && tmux kill-window -t 1";
+        tmux.startup_command = " tmuxifier load-window vimsplit && tmux move-window -k -t 1";
       };
     };
   };
