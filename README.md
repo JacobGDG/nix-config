@@ -31,6 +31,12 @@ checked without access to the private repo:
 just check-stub   # nix flake check ./ci
 ```
 
+### Decryption Keys
+
+In general the host machines ssh-ed25519 key is used for decryption. These are
+never permitted to leave the host they are related to. An extra recovery key is
+available from an offline recovery location for disaster scenarios.
+
 ## Usage
 
 ```sh
