@@ -15,11 +15,6 @@
   }: let
     toml = pkgs.formats.toml {};
     firefox = config.programs.firefox;
-
-    # networkmanager_dmenu passes walker 0.x flags when the command is named "walker"
-    nm-walker = pkgs.writeShellScript "nm-walker" ''
-      exec walker --dmenu "$@"
-    '';
   in {
     # elephant launches Terminal=true desktop entries through this
     home.packages = [pkgs.xdg-terminal-exec];
@@ -44,10 +39,6 @@
     };
 
     xdg.configFile = {
-      "networkmanager-dmenu/config.ini".text = lib.generators.toINI {} {
-        dmenu.dmenu_command = "${nm-walker}";
-      };
-
       "elephant/websearch.toml".source = toml.generate "elephant-websearch" {
         # engines are fuzzy-matched by name and non-matches score 0, so keep
         # them all listed and treat the whole query as the search term

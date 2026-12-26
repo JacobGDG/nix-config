@@ -38,6 +38,7 @@
       hyprlock
       hyprpaper
       walker
+      network
       systemActions
       terminal
       clipboard

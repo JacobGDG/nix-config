@@ -157,7 +157,7 @@
             format-ethernet = " 󰈁 up: {bandwidthUpBits} down: {bandwidthDownBits}";
             format-linked = " {ifname} (No IP) ";
             format-wifi = " {essid} ({signalStrength}%)  ";
-            on-click = "networkmanager_dmenu";
+            on-click = "nm-menu";
           };
           pulseaudio = {
             format = " {volume}% {icon} | {format_source}";

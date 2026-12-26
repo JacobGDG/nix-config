@@ -28,8 +28,6 @@
     home.packages = with pkgs; [
       brightnessctl
       libnotify
-      networkmanager
-      networkmanager_dmenu
       pavucontrol
       pulseaudio
       kdePackages.dolphin

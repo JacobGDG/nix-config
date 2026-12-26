@@ -43,7 +43,7 @@
           nmcli radio wifi off
           notify-send -a 'Wi-Fi' 'Wi-Fi disabled'
         '')
-        (mkAction "Wi-Fi Networks" "network-wireless" "networkmanager_dmenu")
+        (mkAction "Wi-Fi Networks" "network-wireless" "nm-menu")
       ];
     };
   };

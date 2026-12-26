@@ -17,6 +17,8 @@
         shell = "zsh";
         editor = "nvim";
         window_padding_width = 0;
+        # otherwise a maximized state in ~/.cache/kitty is replayed on every new window
+        remember_window_size = "no";
         enabled_layouts = "vertical";
         confirm_os_window_close = 0;
 

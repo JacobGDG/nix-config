@@ -125,6 +125,8 @@ hl.window_rule({ match = { class = "^steam_app\\d+$" }, fullscreen = true })
 
 hl.window_rule({ match = { title = "^(QuickAccessKitty)$" }, float = true, size = "1200 800", workspace = "special" })
 
+hl.window_rule({ match = { class = "^(nmtui)$" }, float = true, size = "900 600" })
+
 hl.window_rule({ match = { class = "^(kitty)$" }, workspace = "1" })
 hl.window_rule({ match = { class = "^(firefox)$" }, workspace = "2" })
 
