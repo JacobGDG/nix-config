@@ -26,7 +26,7 @@
     };
     wg-menu = pkgs.writeShellApplication {
       name = "wg-menu";
-      runtimeInputs = [wg-manager pkgs.walker pkgs.gnugrep];
+      runtimeInputs = [wg-manager pkgs.walker pkgs.gnugrep pkgs.procps];
       text = builtins.readFile ./wireguard/wg-menu.sh;
     };
     wg-menu-desktop = pkgs.makeDesktopItem {

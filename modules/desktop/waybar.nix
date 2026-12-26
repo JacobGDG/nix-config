@@ -4,220 +4,425 @@
     pkgs,
     lib,
     ...
-  }: {
+  }: let
+    p = config.colorScheme.palette;
+
+    term = class: cmd: "uwsm-app -- kitty --class ${class} ${cmd}";
+    refresh = signal: "pkill -RTMIN+${toString signal} waybar";
+
+    notifications = pkgs.writeShellApplication {
+      name = "waybar-notifications";
+      runtimeInputs = [pkgs.dunst pkgs.jq];
+      text = ''
+        dunstctl history | jq -c \
+          --arg paused "$(dunstctl is-paused)" \
+          --argjson waiting "$(dunstctl count waiting)" '
+          def esc: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
+          [.data[0][:5][] | "\(.appname.data | esc): \(.summary.data | esc)"] as $recent
+          | if $paused == "true" then
+              {alt: "paused", class: "paused", header: "Do not disturb, \($waiting) waiting",
+               text: (if $waiting > 0 then " \($waiting)" else "" end)}
+            else
+              {alt: "on", class: "on", header: "Notifications on", text: ""}
+            end
+          | .tooltip = ([.header] + (if $recent == [] then [] else ["", "Recent"] + $recent end) | join("\n"))
+          | del(.header)'
+      '';
+    };
+
+    toggleWifi = pkgs.writeShellScript "waybar-toggle-wifi" ''
+      if ${pkgs.networkmanager}/bin/nmcli radio wifi | grep -q enabled; then
+        ${pkgs.networkmanager}/bin/nmcli radio wifi off
+      else
+        ${pkgs.networkmanager}/bin/nmcli radio wifi on
+      fi
+    '';
+
+    toggleBluetooth = pkgs.writeShellScript "waybar-toggle-bluetooth" ''
+      if bluetoothctl show | grep -q "Powered: yes"; then
+        bluetoothctl power off
+      else
+        bluetoothctl power on
+      fi
+    '';
+  in {
+    home.packages = [pkgs.bluetui];
+
     programs.waybar = {
       enable = true;
       package = pkgs.unstable.waybar;
 
       style = ''
+        @define-color bg #${p.base00};
+        @define-color bg1 #${p.base01};
+        @define-color bg2 #${p.base02};
+        @define-color bg3 #${p.base03};
+        @define-color dim #${p.base04};
+        @define-color fg #${p.base05};
+        @define-color red #${p.base12};
+        @define-color orange #${p.base09};
+        @define-color yellow #${p.base13};
+        @define-color green #${p.base14};
+        @define-color aqua #${p.base15};
+        @define-color blue #${p.base16};
+        @define-color purple #${p.base17};
+
         * {
           border: none;
-          border-radius: 0px;
-          font-family: JetBrainsMono;
+          border-radius: 0;
+          font-family: "JetBrainsMono Nerd Font";
           font-size: 12px;
+          font-weight: 600;
           min-height: 0;
         }
 
         window#waybar {
-          background: #${config.colorScheme.palette.base00};
-          color: #${config.colorScheme.palette.base05};
+          background: transparent;
+          color: @fg;
         }
 
         tooltip {
-          background: #${config.colorScheme.palette.base00};
-          border-radius: 5px;
-          border-width: 2px;
-          border-style: solid;
-          border-color: #${config.colorScheme.palette.base01};
+          background: @bg;
+          border: 1px solid @bg2;
+          border-radius: 8px;
+        }
+
+        tooltip label {
+          color: @fg;
+        }
+
+        .modules-left,
+        .modules-center,
+        .modules-right {
+          background: alpha(@bg, 0.95);
+          border: 1px solid @bg1;
+          border-radius: 12px;
+          padding: 0 6px;
+        }
+
+        .modules-left > widget > *,
+        .modules-right > widget > * {
+          padding: 0 8px;
+        }
+
+        #resources label {
+          padding: 0 4px;
         }
 
         #workspaces button {
-          padding: 0 0.6em;
-          color: #${config.colorScheme.palette.base05};
-          border-radius: 6px;
-          margin-right: 2px;
-          margin-left: 2px;
-          margin-top: 2px;
-          margin-bottom: 2px;
+          color: @dim;
+          border-radius: 8px;
+          margin: 4px 1px;
+          padding: 0 8px;
         }
 
-        #workspaces button:hover,
+        #workspaces button:hover {
+          background: @bg1;
+        }
+
         #workspaces button.active {
-          color: #${config.colorScheme.palette.base05};
-          background: #${config.colorScheme.palette.base0D};
-        }
-
-        #workspaces button.focused {
-          color: #${config.colorScheme.palette.base05};
-          background: #${config.colorScheme.palette.base01};
+          color: @bg;
+          background: @aqua;
         }
 
         #workspaces button.urgent {
-          color: #${config.colorScheme.palette.base00};
-          background: #${config.colorScheme.palette.base08};
+          color: @bg;
+          background: @red;
         }
 
-        #battery,
-        #cpu,
-        #date,
-        #memory,
-        #network,
-        #pulseaudio,
-        #workspaces {
-          color: #${config.colorScheme.palette.base05};
-          background: #${config.colorScheme.palette.base01};
+        #clock { color: @yellow; }
+        #idle_inhibitor { color: @dim; }
+        #cpu { color: @green; }
+        #memory { color: @aqua; }
+        #temperature { color: @orange; }
+        #disk { color: @blue; }
+        #custom-gpu { color: @purple; }
+        #custom-notifications { color: @purple; }
+        #bluetooth { color: @blue; }
+        #pulseaudio, #wireplumber { color: @aqua; }
+        #network { color: @purple; }
+        #battery { color: @green; }
+        #custom-power { color: @red; }
+
+        /* window#waybar prefix outranks the per-module accents above */
+        window#waybar .inactive,
+        window#waybar .off,
+        window#waybar .disabled,
+        window#waybar .no-controller,
+        window#waybar #bluetooth.on {
+          color: @bg3;
         }
 
-        #clock {
-          margin-right: 6px;
-          margin-left: 6px;
+        window#waybar .connected,
+        window#waybar .charging,
+        window#waybar .plugged {
+          color: @green;
         }
 
-        #privacy {
-          background-color: #${config.colorScheme.palette.base02};
-          color: #${config.colorScheme.palette.base08};
-          padding: 0 0.2em;
+        window#waybar .activated,
+        window#waybar .paused {
+          color: @yellow;
         }
 
-        #cpu.critical,
-        #memory.critical {
-          background-color: #${config.colorScheme.palette.base02};
-          border: 2px solid #${config.colorScheme.palette.base08};
-          color: #${config.colorScheme.palette.base08};
+        window#waybar .warning {
+          color: @orange;
         }
 
-        #battery.critical,
-        #battery.urgent {
-          background-color: #${config.colorScheme.palette.base02};
-          border: 2px solid #${config.colorScheme.palette.base08};
-          color: #${config.colorScheme.palette.base08};
+        window#waybar .critical,
+        window#waybar .disconnected,
+        window#waybar .muted,
+        window#waybar .source-muted,
+        window#waybar .degraded,
+        window#waybar #privacy {
+          color: @red;
         }
 
-        #battery.warning {
-          border: 2px solid #${config.colorScheme.palette.base09};
-          color: #${config.colorScheme.palette.base09};
+        window#waybar .critical {
+          background: alpha(@red, 0.15);
+          border-radius: 8px;
         }
 
-        #battery.charging.critical,
-        #battery.charging.warning {
-          border: 2px solid #${config.colorScheme.palette.base0B};
-          color: #${config.colorScheme.palette.base0B};
-        }
       '';
 
-      settings = [
-        {
-          height = 30;
-          layer = "top";
-          position = "top";
-          spacing = 10;
-          modules-center = [
-            "hyprland/workspaces"
-          ];
-          modules-left = [
-            "clock"
-            "idle_inhibitor"
-            "custom/wireguard"
-            "privacy"
-          ];
-          modules-right = [
-            "pulseaudio"
-            "network"
-            "cpu"
-            "memory"
-            "battery"
-          ];
-          privacy = {
-          };
-          battery = {
-            format = " {capacity}% {icon} ";
-            format-alt = " {time} {icon} ";
-            format-charging = " {capacity}% 󱟠 ";
-            format-icons = ["󰁺" "󰁻" "󰁼" "󰁽" "󰁾" "󰂀" "󰂂" "󰁹"];
-            format-plugged = " {capacity}%  ";
-            states = {
-              critical = 10;
-              warning = 20;
+      settings.mainBar = {
+        height = 32;
+        margin-top = 3;
+        margin-left = 8;
+        margin-right = 8;
+        layer = "top";
+        position = "top";
+        spacing = 2;
+
+        modules-left = [
+          "clock"
+          "idle_inhibitor"
+          "custom/wireguard"
+          "privacy"
+        ];
+        modules-center = ["hyprland/workspaces"];
+        modules-right = [
+          "systemd-failed-units"
+          "group/resources"
+          "tray"
+          "custom/notifications"
+          "bluetooth"
+          "pulseaudio"
+          "wireplumber#source"
+          "network"
+          "battery"
+          "custom/power"
+        ];
+
+        clock = {
+          format = "{:%H:%M}";
+          format-alt = "{:%a %d %b %H:%M}";
+          tooltip-format = "<tt>{calendar}</tt>";
+          calendar = {
+            mode = "month";
+            weeks-pos = "left";
+            first-day-of-week = 1;
+            format = {
+              months = "<span color='#${p.base0D}'><b>{}</b></span>";
+              weeks = "<span color='#${p.base03}'>W{}</span>";
+              weekdays = "<span color='#${p.base0A}'>{}</span>";
+              today = "<span color='#${p.base08}'><b><u>{}</u></b></span>";
             };
           };
-          clock = {
-            format-alt = " {:%Y-%m-%d} ";
-            tooltip-format = "{:%Y-%m-%d | %H:%M}";
+          actions = {
+            on-click-right = "mode";
+            on-scroll-up = "shift_down";
+            on-scroll-down = "shift_up";
           };
-          cpu = {
-            format = " {usage}%    ";
-            tooltip = false;
+        };
+
+        idle_inhibitor = {
+          format = "{icon}";
+          format-icons = {
+            activated = "󰅶";
+            deactivated = "󰾪";
           };
-          memory = {format = " {}%  ";};
-          network = {
-            interval = 1;
-            tooltip = false;
-            format-disabled = "Disabled ⚠";
-            format-disconnected = "Disconnected ⚠";
-            format-ethernet = " 󰈁 up: {bandwidthUpBits} down: {bandwidthDownBits}";
-            format-linked = " {ifname} (No IP) ";
-            format-wifi = " {essid} ({signalStrength}%)  ";
-            on-click = "nm-menu";
+          tooltip-format-activated = "Staying awake";
+          tooltip-format-deactivated = "Idling normally";
+        };
+
+        "custom/wireguard" = {
+          format = "{icon}";
+          format-icons = {
+            inactive = "󰦞";
+            home = "󰚊";
+            public = "󰇧";
           };
-          pulseaudio = {
-            format = " {volume}% {icon} | {format_source}";
-            format-bluetooth = "{volume}% {icon} | {format_source}";
-            format-bluetooth-muted = " {icon} | {format_source}";
-            format-muted = " 󰖁 | {format_source}";
-            format-icons = {
-              car = " ";
-              default = [" " " " " "];
-              headphones = " ";
-              phone = " ";
-              portable = " ";
-              "alsa_output.pci-0000_04_00.6.HiFi__Speaker__sink" = "󰌢 ";
-              "bluez_output.88_C9_E8_24_52_61.1" = "󱡏 ";
-            };
-            format-source = " ";
-            format-source-muted = " ";
-            on-click = "pavucontrol";
+          return-type = "json";
+          exec-if = "command -v wg-waybar";
+          exec = "wg-waybar";
+          interval = 10;
+          signal = 8;
+          on-click = "wg-menu";
+          on-click-right = "wg-manager down; ${refresh 8}";
+        };
+
+        privacy = {};
+
+        "hyprland/workspaces" = {
+          format = "{icon}";
+          format-icons = {
+            "1" = "󰆍";
+            "2" = "󰖟";
+            "3" = "󱃷";
+            "9" = "󰓓";
+            "10" = "󰊴";
           };
-          "custom/gpu" = {
-            format = " {}% {icon}";
-            exec = ''
-              nvidia-smi --query-gpu=power.draw,power.limit --format=csv,noheader,nounits \
-              | awk -F, '{printf "%.2f", ($1/$2)*100}'
-            '';
-            format-icons = "󰢮 ";
-            interval = 1;
+        };
+
+        systemd-failed-units = {
+          hide-on-ok = false;
+          format = "󰀦 {nr_failed}";
+          format-ok = "󰗠";
+          tooltip-format = "Failed units\n{failed_units_list}";
+          tooltip-format-ok = "All units ok";
+          tooltip-unit-format = "{scope}: {name}";
+        };
+
+        "group/resources" = {
+          orientation = "horizontal";
+          modules = ["cpu" "memory" "temperature" "disk"];
+        };
+
+        temperature = {
+          hwmon-by-name = "k10temp";
+          input-filename = "temp1_input";
+          warning-threshold = 90;
+          critical-threshold = 95;
+          format = "{icon}{temperatureC:>3}°";
+          format-icons = ["󱃃" "󰔏" "󱃂"];
+          tooltip-format = "CPU {temperatureC}°C";
+          on-click = term "btop" "btop";
+        };
+
+        disk = {
+          paths = ["/"];
+          states = {
+            warning = 80;
+            critical = 90;
           };
-          "custom/wireguard" = {
-            format = " {icon} ";
-            return-type = "json";
-            on-click = "wg-menu";
-            format-icons = {
-              inactive = "󰦞";
-              home = "󰚊";
-              public = "";
-            };
-            exec-if = "command -v wg-waybar";
-            exec = "wg-waybar";
-            interval = 1;
+          format = "󰋊{percentage_used:>3}%";
+          tooltip-format = "{used} / {total} used on {path}";
+        };
+
+        cpu = {
+          interval = 5;
+          states = {
+            warning = 70;
+            critical = 90;
           };
-          idle_inhibitor = {
-            format = "{icon}";
-            format-icons = {
-              activated = " ";
-              deactivated = " ";
-            };
+          format = "󰍛{usage:>3}%";
+          on-click = term "btop" "btop";
+        };
+
+        memory = {
+          interval = 5;
+          states = {
+            warning = 70;
+            critical = 90;
           };
-          "hyprland/workspaces" = {
-            format = "{icon}";
-            format-icons = {
-              "1" = " ";
-              "2" = "󰖟 ";
-              "3" = "󱃷 ";
-              "9" = " ";
-              "10" = "󰊴 ";
-            };
+          format = "󰘚{percentage:>3}%";
+          tooltip-format = "RAM {used:0.1f} / {total:0.1f} GiB\nSwap {swapUsed:0.1f} / {swapTotal:0.1f} GiB";
+          on-click = term "btop" "btop";
+        };
+
+        tray = {
+          icon-size = 14;
+          spacing = 8;
+        };
+
+        "custom/notifications" = {
+          format = "{icon}{text}";
+          format-icons = {
+            on = "󰂚";
+            paused = "󰂛";
           };
-        }
-      ];
+          return-type = "json";
+          exec = lib.getExe notifications;
+          interval = 10;
+          signal = 9;
+          on-click = "dunstctl set-paused toggle; ${refresh 9}";
+          on-click-right = "dunstctl close-all; ${refresh 9}";
+        };
+
+        bluetooth = {
+          format = "󰂯";
+          format-off = "󰂲";
+          format-disabled = "󰂲";
+          format-no-controller = "";
+          format-connected = "󰂱";
+          format-connected-battery = "󰂱{device_battery_percentage:>3}%";
+          tooltip-format = "{controller_alias}: {status}";
+          tooltip-format-connected = "{device_enumerate}";
+          tooltip-format-enumerate-connected = "{device_alias}";
+          tooltip-format-enumerate-connected-battery = "{device_alias} {device_battery_percentage}%";
+          on-click = term "bluetui" "bluetui";
+          on-click-right = "${toggleBluetooth}";
+        };
+
+        pulseaudio = {
+          format = "{icon}{volume:>3}%";
+          format-muted = "󰖁{volume:>3}%";
+          format-icons = {
+            headphone = "󰋋";
+            headset = "󰋎";
+            default = ["󰕿" "󰖀" "󰕾"];
+          };
+          tooltip-format = "{desc}\n{volume}%";
+          scroll-step = 5;
+          on-click = "pavucontrol";
+          on-click-right = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+        };
+
+        "wireplumber#source" = {
+          node-type = "Audio/Source";
+          format = "󰍬{volume:>3}%";
+          format-muted = "󰍭{volume:>3}%";
+          tooltip-format = "{node_name}\n{volume}%";
+          scroll-step = 5;
+          on-click = "pavucontrol --tab=4";
+          on-click-right = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+        };
+
+        network = {
+          interval = 5;
+          format-wifi = "{icon}";
+          format-ethernet = "󰈀";
+          format-linked = "󰈂";
+          format-disconnected = "󰤮";
+          format-disabled = "󰤭";
+          format-icons = ["󰤯" "󰤟" "󰤢" "󰤥" "󰤨"];
+          tooltip-format-wifi = "{essid} ({signalStrength}%)\n{ipaddr}/{cidr} via {gwaddr}\n󰁝 {bandwidthUpBits}  󰁅 {bandwidthDownBits}";
+          tooltip-format-ethernet = "{ifname}\n{ipaddr}/{cidr} via {gwaddr}\n󰁝 {bandwidthUpBits}  󰁅 {bandwidthDownBits}";
+          tooltip-format-linked = "{ifname}: no IP";
+          tooltip-format-disconnected = "Disconnected";
+          tooltip-format-disabled = "Wi-Fi off";
+          on-click = "nm-menu";
+          on-click-right = "${toggleWifi}";
+        };
+
+        battery = {
+          states = {
+            warning = 20;
+            critical = 10;
+          };
+          format = "{icon}{capacity:>3}%";
+          format-charging = "󰂄{capacity:>3}%";
+          format-plugged = "󰚥{capacity:>3}%";
+          format-icons = ["󰁺" "󰁻" "󰁼" "󰁽" "󰁾" "󰁿" "󰂀" "󰂁" "󰂂" "󰁹"];
+          tooltip-format = "{timeTo}\n{power:.1f} W";
+        };
+
+        "custom/power" = {
+          format = "󰐥";
+          tooltip-format = "System";
+          on-click = "walker -m menus:system";
+        };
+      };
     };
 
     systemd.user.services.waybar = {

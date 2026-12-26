@@ -26,3 +26,5 @@ else
     echo "No valid selection."
     exit 1
 fi
+
+pkill -RTMIN+8 waybar || true
