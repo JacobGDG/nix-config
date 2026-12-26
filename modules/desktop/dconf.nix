@@ -13,7 +13,9 @@
     pkgs,
     ...
   }: let
-    c = config.colorScheme.paletteRgb;
+    scheme = config.colorScheme;
+    c = scheme.paletteRgb;
+    dark = scheme.variant == "dark";
     colorGroup = bg: alt: fg: {
       BackgroundNormal = bg;
       BackgroundAlternate = alt;
@@ -40,14 +42,14 @@
   in {
     home.packages = with pkgs; [
       adw-gtk3
-      gruvbox-plus-icons
+      scheme.iconTheme.package
     ];
 
     dconf.settings = {
       "org/gnome/desktop/interface" = {
-        color-scheme = "prefer-dark";
-        gtk-theme = "adw-gtk3-dark";
-        icon-theme = "Gruvbox-Plus-Dark";
+        color-scheme = "prefer-${scheme.variant}";
+        gtk-theme = "adw-gtk3${lib.optionalString dark "-dark"}";
+        icon-theme = scheme.iconTheme.name;
       };
     };
 
@@ -55,10 +57,7 @@
     # xdg-desktop-portal-hyprland doesn't provide, so set it in settings.ini too
     gtk = {
       enable = true;
-      iconTheme = {
-        name = "Gruvbox-Plus-Dark";
-        package = pkgs.gruvbox-plus-icons;
-      };
+      iconTheme = scheme.iconTheme;
     };
 
     # Qt apps (dolphin) only read kdeglobals through the KDE platform theme
@@ -68,17 +67,17 @@
       # the platform theme takes its palette from the named .colors file; KDE widgets read kdeglobals
       kde.settings.kdeglobals =
         {
-          Icons.Theme = "Gruvbox-Plus-Dark";
-          General.ColorScheme = "Gruvbox";
+          Icons.Theme = scheme.iconTheme.name;
+          General.ColorScheme = scheme.slug;
         }
         // kdeColors;
     };
 
-    xdg.dataFile."color-schemes/Gruvbox.colors".text = lib.generators.toINI {} (kdeColors
+    xdg.dataFile."color-schemes/${scheme.slug}.colors".text = lib.generators.toINI {} (kdeColors
       // {
         General = {
-          Name = "Gruvbox";
-          ColorScheme = "Gruvbox";
+          Name = scheme.name;
+          ColorScheme = scheme.slug;
         };
       });
   };

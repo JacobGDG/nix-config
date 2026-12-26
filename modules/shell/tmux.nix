@@ -1,9 +1,23 @@
 {
   flake.modules.homeManager.tmux = {
     config,
+    lib,
     pkgs,
     ...
   }: let
+    p = config.colorScheme.palette;
+    tmuxThemeColours = {
+      black = p.base00;
+      dark-grey = p.base01;
+      light-grey = p.base04;
+      white = p.base05;
+      red = p.base08;
+      yellow = p.base0A;
+      green = p.base0B;
+      cyan = p.base0C;
+      blue = p.base0D;
+      magenta = p.base0E;
+    };
     tmux-other-pane = pkgs.writeScriptBin "tmux-other-pane" ''
       #!/usr/bin/env bash
       if [ -z "$TMUX" ]; then
@@ -40,13 +54,6 @@
       focusEvents = true;
       terminal = "tmux-256color";
       shell = "${pkgs.zsh}/bin/zsh";
-
-      plugins = with pkgs; [
-        {
-          plugin = tmuxPlugins.gruvbox;
-          extraConfig = "set -g @tmux-gruvbox 'dark'";
-        }
-      ];
 
       extraConfig = ''
         set -gu default-command
@@ -94,14 +101,40 @@
         unbind r
         bind-key r source ~/.config/tmux/tmux.conf
 
-        # Mirrors the gruvbox theme's inactive window format (which loads before
-        # this extraConfig) but adds a  driven by the @attention window option.
-        set-window-option -g window-status-format "#[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base01},noitalics]#[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base05}] #I #[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base05}] #W#{?@attention,  ,} #[bg=#${config.colorScheme.palette.base01}]#[fg=#${config.colorScheme.palette.base02},noitalics]"
-        set-option -g status-left "#[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base05}] #S #[fg=#${config.colorScheme.palette.base02},bg=#${config.colorScheme.palette.base01},nobold,noitalics,nounderscore]"
+        set-option -g status-style "bg=#${p.base01},fg=#${p.base05}"
+        set-option -g status-justify left
+        set-option -g status-left-style none
+        set-option -g status-left-length 80
+        set-option -g status-right-style none
+        set-option -g status-right-length 80
+        set-option -g pane-border-style "fg=#${p.base01}"
+        set-option -g pane-active-border-style "fg=#${p.base05}"
+        set-option -g message-style "bg=#${p.base02},fg=#${p.base05}"
+        set-option -g message-command-style "bg=#${p.base04},fg=#${p.base01}"
+        set-option -g display-panes-colour "#${p.base01}"
+        set-option -g display-panes-active-colour "#${p.base05}"
+        set-window-option -g clock-mode-colour "#${p.base16}"
+        set-window-option -g window-status-separator ""
+        set-window-option -g window-status-style "bg=#${p.base0A},fg=#${p.base01}"
+        set-window-option -g window-status-activity-style "bg=#${p.base01},fg=#${p.base04}"
+        set-window-option -g window-status-current-style "bg=#${p.base0A},fg=#${p.base01}"
+        set-window-option -g window-status-bell-style "bg=#${p.base12},fg=#${p.base00}"
+
+        set-window-option -g window-status-current-format "#[bg=#${p.base0A},fg=#${p.base01},nobold,noitalics,nounderscore]#[bg=#${p.base0A},fg=#${p.base02}] #I #[bg=#${p.base0A},fg=#${p.base02},bold] #W#{?window_zoomed_flag,*Z,} #[bg=#${p.base01}]#[fg=#${p.base0A},nobold,noitalics,nounderscore]"
+        # Inactive windows show a  while the @attention window option is set.
+        set-window-option -g window-status-format "#[bg=#${p.base02},fg=#${p.base01},noitalics]#[bg=#${p.base02},fg=#${p.base05}] #I #[bg=#${p.base02},fg=#${p.base05}] #W#{?@attention,  ,} #[bg=#${p.base01}]#[fg=#${p.base02},noitalics]"
+        set-option -g status-left "#[bg=#${p.base02},fg=#${p.base05}] #S #[fg=#${p.base02},bg=#${p.base01},nobold,noitalics,nounderscore]"
         # Leads with Claude agent counts per state (e.g. ⏳1 ✅2 💤3), empty
         # when there are none; refreshed every status-interval.
-        set-option -g status-right "#(${pkgs.tmux-agents}/bin/tmux-agents --summary) #[fg=#${config.colorScheme.palette.base03}, nobold, nounderscore, noitalics]#[bg=#${config.colorScheme.palette.base03},fg=#${config.colorScheme.palette.base05}] %Y-%m-%d  %H:%M #[fg=#${config.colorScheme.palette.base02},bg=#${config.colorScheme.palette.base03},nobold,noitalics,nounderscore]#[bg=#${config.colorScheme.palette.base02},fg=#${config.colorScheme.palette.base05}] #h"
-        set-window-option -g mode-style "fg=#${config.colorScheme.palette.base05},bg=#${config.colorScheme.palette.base02}"
+        set-option -g status-right "#(${pkgs.tmux-agents}/bin/tmux-agents --summary) #[fg=#${p.base03}, nobold, nounderscore, noitalics]#[bg=#${p.base03},fg=#${p.base05}] %Y-%m-%d  %H:%M #[fg=#${p.base02},bg=#${p.base03},nobold,noitalics,nounderscore]#[bg=#${p.base02},fg=#${p.base05}] #h"
+        set-window-option -g mode-style "fg=#${p.base05},bg=#${p.base02}"
+
+        ${lib.concatStrings (lib.mapAttrsToList (name: colour: ''
+            set-option -g ${config.colorScheme.variant}-theme-${name} "#${colour}"
+          '')
+          tmuxThemeColours)}
+        # fzf's built-in theme uses fixed 256-colour indices that ignore the terminal palette.
+        set-environment -g FZF_DEFAULT_OPTS "--color=16"
       '';
     };
   };

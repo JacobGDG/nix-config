@@ -2,39 +2,61 @@
   flake.modules.homeManager.core = {
     config,
     lib,
+    pkgs,
     ...
-  }: {
+  }: let
+    cfg = config.colorScheme;
+    themes = {
+      everforest-dark = import ./themes/_everforest-dark.nix {inherit pkgs;};
+      gruvbox-dark = import ./themes/_gruvbox-dark.nix {inherit pkgs;};
+    };
+  in {
     options.colorScheme = {
+      theme = lib.mkOption {
+        type = lib.types.raw;
+        default = themes.gruvbox-dark;
+        defaultText = lib.literalExpression "config.lib.colors.themes.gruvbox-dark";
+        description = "Theme the other colorScheme options default to; pick one from `config.lib.colors.themes`.";
+      };
+
+      name = lib.mkOption {
+        type = lib.types.str;
+        default = cfg.theme.name;
+        description = "Human-readable name of the colour scheme.";
+      };
+
+      slug = lib.mkOption {
+        type = lib.types.str;
+        readOnly = true;
+        default = lib.replaceStrings [" "] [""] cfg.name;
+        defaultText = lib.literalMD "`name` without spaces";
+        description = "The scheme name as an identifier, e.g. for file names.";
+      };
+
+      variant = lib.mkOption {
+        type = lib.types.enum ["dark" "light"];
+        default = cfg.theme.variant;
+        description = "Whether the scheme is dark or light.";
+      };
+
+      iconTheme = {
+        name = lib.mkOption {
+          type = lib.types.str;
+          default = cfg.theme.iconTheme.name;
+          description = "Icon theme to pair with the scheme.";
+        };
+
+        package = lib.mkOption {
+          type = lib.types.package;
+          default = cfg.theme.iconTheme.package;
+          defaultText = lib.literalExpression "config.colorScheme.theme.iconTheme.package";
+          description = "Package providing the icon theme.";
+        };
+      };
+
       palette = lib.mkOption {
         type = lib.types.attrsOf lib.types.str;
-        default = {
-          # tinted-theming base24 gruvbox-dark
-          base00 = "282828";
-          base01 = "3c3836";
-          base02 = "504945";
-          base03 = "665c54";
-          base04 = "928374";
-          base05 = "ebdbb2";
-          base06 = "fbf1c7";
-          base07 = "f9f5d7";
-          base08 = "cc241d";
-          base09 = "d65d0e";
-          base0A = "d79921";
-          base0B = "98971a";
-          base0C = "689d6a";
-          base0D = "458588";
-          base0E = "b16286";
-          base0F = "9d0006";
-          base10 = "2a2520";
-          base11 = "1d1d1d";
-          base12 = "fb4934";
-          base13 = "fabd2f";
-          base14 = "b8bb26";
-          base15 = "8ec07c";
-          base16 = "83a598";
-          base17 = "d3869b";
-        };
-        description = "Base24 colour palette. Defaults to gruvbox-dark.";
+        description = "Base24 colour palette. Each colour defaults to the theme's, so single colours can be overridden.";
       };
 
       paletteRgb = lib.mkOption {
@@ -42,11 +64,13 @@
         readOnly = true;
         default = lib.mapAttrs (_: color:
           lib.concatMapStringsSep "," toString (config.lib.colors.rgb color))
-        config.colorScheme.palette;
+        cfg.palette;
         defaultText = lib.literalMD "`palette` as `\"r,g,b\"` strings";
         description = "The palette as comma-separated decimal RGB, e.g. for kdeglobals.";
       };
     };
+
+    config.colorScheme.palette = lib.mapAttrs (_: lib.mkDefault) cfg.theme.palette;
 
     config.lib.colors = let
       clamp = n:
@@ -64,6 +88,8 @@
           else value
         );
     in rec {
+      inherit themes;
+
       rgb = color: map (i: lib.fromHexString (lib.substring i 2 color)) [0 2 4];
 
       withHash = color: "#${color}";

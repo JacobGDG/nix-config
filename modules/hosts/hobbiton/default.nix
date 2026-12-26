@@ -26,7 +26,9 @@
   };
 
   flake.modules.homeManager.hobbiton = {
+    config,
     inputs,
+    lib,
     pkgs,
     ...
   }: {
@@ -44,6 +46,8 @@
       clipboard
       battery
     ];
+
+    colorScheme.theme = lib.mkDefault config.lib.colors.themes.everforest-dark;
 
     home = {
       stateVersion = "24.05";
