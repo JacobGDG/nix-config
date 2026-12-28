@@ -11,10 +11,21 @@
 
   nixpkgs.overlays = [inputs.neovim.overlays.default];
 
-  flake.modules.homeManager.neovim = {pkgs, ...}: {
+  flake.modules.homeManager.neovim = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: let
+    cfg = config.colorScheme;
+  in {
     home = {
-      packages = with pkgs; [
-        nvim-pkg
+      packages = [
+        (pkgs.mkNvimPkg {
+          colorScheme =
+            {inherit (cfg) variant palette;}
+            // lib.optionalAttrs (cfg.nvim.colorscheme != null) {inherit (cfg.nvim) colorscheme;};
+        })
       ];
       sessionVariables.EDITOR = "nvim";
     };

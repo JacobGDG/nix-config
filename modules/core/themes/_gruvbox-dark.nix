@@ -1,6 +1,7 @@
 {pkgs}: {
   name = "Gruvbox Dark";
   variant = "dark";
+  nvim.colorscheme = "gruvbox-material";
   iconTheme = {
     name = "Gruvbox-Plus-Dark";
     package = pkgs.gruvbox-plus-icons;

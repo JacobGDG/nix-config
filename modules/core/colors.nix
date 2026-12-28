@@ -39,6 +39,12 @@
         description = "Whether the scheme is dark or light.";
       };
 
+      nvim.colorscheme = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = cfg.theme.nvim.colorscheme or null;
+        description = "Native Neovim colorscheme for the scheme; when null, Neovim applies `palette` as a Base16/Base24 scheme.";
+      };
+
       iconTheme = {
         name = lib.mkOption {
           type = lib.types.str;

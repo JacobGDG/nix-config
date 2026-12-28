@@ -108,9 +108,9 @@
     "type": "github",
     "owner": "JacobGDG",
     "repo": "nvim.nix",
-    "rev": "587fc666254b6743a9224ce3694076c840928599",
-    "narHash": "sha256-p5d+/z4RyJdOmKGmht61WwgTAWQSHK0wFeJeVkfKbEs=",
-    "lastModified": 1796744264,
+    "rev": "802582c38da51d012eb960e055cdf3de3556765c",
+    "narHash": "sha256-tqm7MHOfR4wwtGZCXT7wPB9cOqa5TmF6yg86b1ST5Yk=",
+    "lastModified": 1798480789,
     "public": true
   },
   "nixpkgs": {

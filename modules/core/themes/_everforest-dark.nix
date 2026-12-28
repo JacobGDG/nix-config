@@ -1,6 +1,7 @@
 {pkgs}: {
   name = "Everforest Dark";
   variant = "dark";
+  nvim.colorscheme = "everforest";
   iconTheme = {
     name = "Papirus-Dark";
     package = pkgs.papirus-icon-theme.override {color = "green";};
