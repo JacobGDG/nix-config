@@ -12,7 +12,7 @@
     };
   };
 
-  flake.modules.homeManager.aiAgents = {
+  flake.modules.homeManager.claudeCode = {
     pkgs,
     config,
     ...

@@ -7,8 +7,8 @@
     ...
   }: {
     imports = with inputs.self.modules.homeManager; [
-      aiAgents
       bark
+      claudeCode
       colima
       devops
       direnv

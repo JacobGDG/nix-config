@@ -16,9 +16,9 @@
     ...
   }: {
     imports = with inputs.self.modules.homeManager; [
-      aiAgents
       bark
       cava
+      claudeCode
       dconf
       devops
       direnv
