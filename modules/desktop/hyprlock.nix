@@ -30,6 +30,7 @@
             outer_color = "rgb(24, 25, 38)";
             outline_thickness = 5;
             placeholder_text = "<span foreground=\"##cad3f5\">Password...</span>";
+            fail_text = "$PAMFAIL$FPRINTFAIL";
             shadow_passes = 2;
           }
         ];

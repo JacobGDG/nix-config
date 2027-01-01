@@ -9,6 +9,7 @@
       ./_hardware.nix
       battery
       bluetooth
+      fingerprint
       firefox
       greetd
       hyprland
@@ -55,6 +56,7 @@
       terminal
       clipboard
       battery
+      fingerprint
     ];
 
     colorScheme.theme = lib.mkDefault config.lib.colors.themes.everforest-dark;
