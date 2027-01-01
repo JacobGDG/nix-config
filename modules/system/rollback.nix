@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos."nixosConfigurations/hobbiton" = {
+  flake.modules.nixos.rollback = {
     boot.initrd.systemd.services.rollback = {
       description = "Rollback BTRFS root subvolume to blank";
       wantedBy = ["initrd.target"];

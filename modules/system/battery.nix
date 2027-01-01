@@ -1,8 +1,16 @@
-{
-  flake.modules.nixos.battery = {
-    powerManagement.powertop.enable = true;
-    services.thermald.enable = true;
-    services.tlp = {
+{lib, ...}: let
+  options.battery.device = lib.mkOption {
+    type = lib.types.str;
+    default = "BAT1";
+    description = "Name of the battery under /sys/class/power_supply";
+  };
+in {
+  flake.modules.nixos.battery = {config, ...}: {
+    inherit options;
+
+    config.powerManagement.powertop.enable = true;
+    config.services.thermald.enable = true;
+    config.services.tlp = {
       enable = true;
       settings = {
         CPU_SCALING_GOVERNOR_ON_AC = "performance";
@@ -16,13 +24,17 @@
         CPU_MIN_PERF_ON_BAT = 0;
         CPU_MAX_PERF_ON_BAT = 20;
 
-        START_CHARGE_THRESH_BAT1 = 40;
-        STOP_CHARGE_THRESH_BAT1 = 80;
+        "START_CHARGE_THRESH_${config.battery.device}" = 40;
+        "STOP_CHARGE_THRESH_${config.battery.device}" = 80;
       };
     };
   };
 
-  flake.modules.homeManager.battery = {pkgs, ...}: let
+  flake.modules.homeManager.battery = {
+    config,
+    pkgs,
+    ...
+  }: let
     battery-warning-daemon = pkgs.writeShellApplication {
       name = "battery-warning-daemon";
       runtimeInputs = with pkgs; [
@@ -33,8 +45,8 @@
         notification_timeout=5000
         sleep_when_low=240
         sleep_normal=120
-        battery_capacity_file=/sys/class/power_supply/BAT1/capacity
-        charging_status_file=/sys/class/power_supply/BAT1/status
+        battery_capacity_file=/sys/class/power_supply/${config.battery.device}/capacity
+        charging_status_file=/sys/class/power_supply/${config.battery.device}/status
 
         if [ ! -f $battery_capacity_file ]; then
           notify-send -a $app_name -t $notification_timeout "
@@ -61,9 +73,11 @@
       '';
     };
   in {
-    home.packages = [battery-warning-daemon];
+    inherit options;
 
-    systemd.user.services.battery-warning-daemon = {
+    config.home.packages = [battery-warning-daemon];
+
+    config.systemd.user.services.battery-warning-daemon = {
       Install.WantedBy = ["default.target"];
 
       Unit = {

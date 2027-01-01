@@ -11,11 +11,12 @@ import.
 
 ## Hosts
 
-| Host       | Platform        | What it is                             |
-| ---------- | --------------- | -------------------------------------- |
-| `erebor`   | NixOS           | Desktop: Hyprland, NVIDIA, sddm        |
-| `hobbiton` | NixOS           | Laptop: Hyprland, impermanence, greetd |
-| `work-mac` | macOS (aarch64) | MacBook, home-manager only             |
+| Host          | Platform        | What it is                             |
+| ------------- | --------------- | -------------------------------------- |
+| `erebor`      | NixOS           | Desktop: Hyprland, NVIDIA, sddm        |
+| `hobbiton`    | NixOS           | Laptop: Hyprland, impermanence, greetd |
+| `crickhollow` | NixOS           | Laptop: Hyprland, impermanence, greetd |
+| `work-mac`    | macOS (aarch64) | MacBook, home-manager only             |
 
 ## Secrets
 

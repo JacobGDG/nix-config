@@ -143,9 +143,9 @@
     "type": "git",
     "url": "ssh://git@github.com/JacobGDG/nix-secrets.git",
     "ref": "HEAD",
-    "rev": "947f60dd3e08ff3ab157183e1594005d5995f95e",
-    "narHash": "sha256-6j1887YfPNOgGkF2ztwrz2j9bgSvCZINQJLWm8+15wk=",
-    "lastModified": 1792942282
+    "rev": "de58b65e8cfcf630ef624f51c0b1a9bbf8b127cf",
+    "narHash": "sha256-RNIeoAsFd3Jb0f8/0cwjfyMVJ06hEEiJ82l9A+yKq/o=",
+    "lastModified": 1798823187
   },
   "tack": {
     "type": "github",

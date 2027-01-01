@@ -7,11 +7,13 @@
   flake.modules.nixos."nixosConfigurations/hobbiton" = {inputs, ...}: {
     imports = with inputs.self.modules.nixos; [
       battery
+      bluetooth
       firefox
       greetd
       hyprland
       impermanance
       onePassword
+      rollback
       secrets
       steam
       wireguard
